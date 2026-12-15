@@ -98,6 +98,8 @@ display:
         s_last_sent_hw = s_hw;
       }
       pixoo_gfx::DimmingDisplay<decltype(it)> canvas{it, s_rgb};
+      float clock_rgb = (is_late_night && s_rgb < 0.15f) ? std::min(1.0f, s_rgb * 1.55f) : s_rgb;
+      pixoo_gfx::DimmingDisplay<decltype(it)> clock_canvas{it, clock_rgb};
 
       // 1. Header: Date & 2. Hero Clock
       if (now.is_valid()) {
@@ -107,10 +109,10 @@ display:
         snprintf(dom_buf, sizeof(dom_buf), "%02d", now.day_of_month);
         pixoo_gfx::draw_text_5x7(canvas, 16, 1, dow.c_str(), pixoo_gfx::C_GRAY_SUBDUED);
         pixoo_gfx::draw_text_5x7(canvas, 36, 1, dom_buf, pixoo_gfx::C_WHITE_BRIGHT);
-        pixoo_gfx::draw_hero_clock(canvas, 10, 10, now.hour, now.minute, pixoo_gfx::C_CLOCK_RED);
+        pixoo_gfx::draw_hero_clock(clock_canvas, 10, 10, now.hour, now.minute, pixoo_gfx::C_CLOCK_RED);
       } else {
         pixoo_gfx::draw_text_5x7(canvas, 16, 1, "SYN", pixoo_gfx::C_GRAY_SUBDUED);
-        pixoo_gfx::draw_hero_clock(canvas, 10, 10, 0, 0, pixoo_gfx::C_CLOCK_RED);
+        pixoo_gfx::draw_hero_clock(clock_canvas, 10, 10, 0, 0, pixoo_gfx::C_CLOCK_RED);
       }
 
       // 3. Row 3: Current Live Climate (50% Split Left/Right Centered)
@@ -322,7 +324,7 @@ binary_sensor:
 text_sensor:
   - platform: homeassistant
     id: weather_condition
-    entity_id: weather.forecast_home
+    entity_id: sensor.pixoo_forecast_engine
 
   - platform: homeassistant
     id: sun_state
